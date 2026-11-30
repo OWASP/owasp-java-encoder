@@ -6,7 +6,7 @@ import org.testcontainers.utility.DockerImageName;
 
 /** One reviewed image for every required browser test; see README.md. */
 final class BrowserFixture {
-    private static final String IMAGE = "selenium/standalone-chrome:4.49.0-20260909@sha256:7efe71e7e4a83bdf574b26bd354690928075e8f443223d2ced16a2c208eae1d7";
+    private static final String IMAGE = "selenium/standalone-chrome:4.54.0-20261124@sha256:fbce10ba3f369aa6d3c122a4cab9b7e72af2e80ac45f5e6c306f05b2ff83e270";
 
     static BrowserWebDriverContainer<?> container(ChromeOptions options) {
         return new BrowserWebDriverContainer<>(DockerImageName.parse(IMAGE)

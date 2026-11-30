@@ -23,17 +23,11 @@
         <skipPublishing>true</skipPublishing>
         <java.version>17</java.version>
         <!-- Keep the client aligned with the reviewed, digest-pinned browser image. -->
-        <selenium.version>4.49.0</selenium.version>
+        <selenium.version>4.54.0</selenium.version>
         <!-- Must equal the version in the root pom.xml so this app tests the
              encoder-jakarta-jsp built in the same reactor. CI checks this. -->
         <encoder.version>1.6.1-SNAPSHOT</encoder.version>
     </properties>
-    <dependencyManagement>
-        <dependencies>
-            <!-- GHSA-xxph-c9ww-hj94, GHSA-v5x9-67m3-7m56: Selenium 4.49.0 brings Guava 33.7.1 (test only). -->
-            <dependency><groupId>com.google.guava</groupId><artifactId>guava</artifactId><version>33.8.0-jre</version></dependency>
-        </dependencies>
-    </dependencyManagement>
     <dependencies>
         <dependency>
             <groupId>org.owasp.encoder</groupId>

@@ -38,13 +38,14 @@ A local Chrome-only diagnostic for the JavaScript suite remains available with
 
 ## Framework and API boundaries
 
-As reviewed on 2026-11-23, this fixture uses supported Spring Boot **4.2.0** and
+As reviewed on 2026-11-30, this fixture uses supported Spring Boot **4.2.0** and
 its managed dependencies, on JDK **17**, with Tomcat/Jasper **11.0.27**
 (Servlet **6.1**, Pages **4.0**, EL **6.0**). The deliberate BOM override is
-Selenium 4.49.0, aligned with the current reviewed browser image; Boot manages
-4.51.0. Its test-only Guava is pinned to **33.8.0**, which fixes
-GHSA-xxph-c9ww-hj94 and GHSA-v5x9-67m3-7m56. OpenTelemetry (**1.68.0**) follows
-the Boot BOM again, past the 1.67.0 that fixes GHSA-ccrj-gw8r-854m; see the
+Selenium **4.54.0**, aligned with the current reviewed browser image; Boot manages
+4.51.0. Selenium 4.54.0 brings the test-only Guava **33.8.0** itself, which fixes
+GHSA-xxph-c9ww-hj94 and GHSA-v5x9-67m3-7m56, so the fixture no longer pins it.
+OpenTelemetry (**1.68.0**) follows the Boot BOM, past the 1.67.0 that fixes
+GHSA-ccrj-gw8r-854m; see the
 [dependency decisions](../.github/DEPENDENCY_DECISIONS.md).
 Testcontainers **2.0.5**, JSTL API **3.0.2** and implementation **3.0.1** follow the
 Boot BOM. The standalone Servlet/Pages/EL API JARs are removed; Tomcat supplies
@@ -71,16 +72,17 @@ this Boot application is not an OSGi container test.
 
 `BrowserFixture.java` and test-only `testcontainers.properties` contain immutable
 multi-platform index digests fetched from Docker Hub's registry and verified
-against the SHA-256 of each manifest response on 2026-09-25:
+against the SHA-256 of each manifest response on 2026-09-25 (the browser image
+again on 2026-11-30, when it moved to 4.54.0):
 
 | Use | Reviewed tag | Index SHA-256 |
 | --- | --- | --- |
-| Browser | `selenium/standalone-chrome:4.49.0-20260909` | `7efe71e7e4a83bdf574b26bd354690928075e8f443223d2ced16a2c208eae1d7` |
+| Browser | `selenium/standalone-chrome:4.54.0-20261124` | `fbce10ba3f369aa6d3c122a4cab9b7e72af2e80ac45f5e6c306f05b2ff83e270` |
 | Cleanup | `testcontainers/ryuk:0.14.0` | `7c1a8a9a47c780ed0f983770a662f80deb115d95cce3e2daa3d12115b8cd28f0` |
 | Host-port forwarding | `testcontainers/sshd:1.3.0` | `c50c0f59554dcdb2d9e5e705112144428ae9d04ac0af6322b365a18e24213a6a` |
 | Docker startup probe | `alpine:3.24.2` | `294b683cb724975bec92580e1e685676bd4b50bda910ddb8c51d4cabeaec77e6` |
 
-The [Selenium release](https://github.com/SeleniumHQ/docker-selenium/releases/tag/4.49.0-20260909)
+The [Selenium release](https://github.com/SeleniumHQ/docker-selenium/releases/tag/4.54.0-20261124)
 and [Testcontainers 2.0.5 source](https://github.com/testcontainers/testcontainers-java/tree/2.0.5)
 control the browser/helper choices. The startup probe uses maintained Alpine
 instead of the old default 3.17. Digest pins provide immutable identity, not a

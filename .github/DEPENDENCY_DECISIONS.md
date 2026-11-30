@@ -4,7 +4,7 @@ Initial review: 2026-09-26. Focused API follow-up: 2026-09-27. Dependabot
 proposal-policy follow-up: 2026-09-28. Jackson and proposal-routing follow-up:
 2026-10-05. Maven 3.10.0 wrapper follow-up: 2026-10-11. Maven 3.10.1 wrapper
 follow-up: 2026-11-16. Maven 3.10.2 wrapper follow-up: 2026-11-23. Build
-Helper Plexus Utils pin: 2026-11-30.
+Helper Plexus Utils pin and Selenium 4.54.0: 2026-11-30.
 
 PRs [#176](https://github.com/OWASP/owasp-java-encoder/pull/176) and
 [#188](https://github.com/OWASP/owasp-java-encoder/pull/188) mixed ordinary build
@@ -276,6 +276,25 @@ and is not submitted, but it gets the same pin. Both join the 4.x lines in the
 policy test. Remove either pin when its plugin resolves 4.0.3 or newer without
 it. A plugin update can lower a transitive as well as raise it, so compare the
 resolved plugin closure before and after, not only the declared versions.
+
+## Selenium 4.54.0 retires the fixture's Guava pin — 2026-11-30
+
+Move the Jakarta fixture's Selenium client from 4.49.0 to **4.54.0** and its
+browser image from `selenium/standalone-chrome:4.49.0-20260909` to
+`4.54.0-20261124` together, as the fixture README requires. The new image is
+Chrome and ChromeDriver 158 on Ubuntu 26.04; its index digest
+`fbce10ba…e270` equals the SHA-256 of the registry's index response and lists
+linux/amd64 and linux/arm64. Boot 4.2.0 manages Selenium 4.51.0, so the 4.49.0
+override had been holding the fixture below Boot's own version; the override
+stays, now above it, to keep the client on the image's release.
+
+Selenium 4.54.0 depends on Guava 33.8.0 and OpenTelemetry 1.68.0. With the
+fixture's Guava dependency-management pin removed, its test tree resolves
+Guava 33.8.0-jre and OpenTelemetry 1.68.0, so the pin from the 2026-11-16 and
+2026-11-23 entries is removed, as those entries planned. The WAR plugin realm's
+Guava pin is unrelated and stays. A policy test keeps the client version equal
+to the image tag and fails if a Guava pin returns to the fixture's dependency
+management. The browser test needs Docker and runs in CI, not locally.
 
 ## Deferred proposals and reconsideration conditions
 
