@@ -30,6 +30,9 @@ unchanged. [1.6.0 is available from Central](releases/1.6.0-central-publication.
 - Pin Plexus Utils 4.0.3 in the Build Helper and Maven Wrapper plugin realms.
   Build Helper 3.9.0 otherwise resolves 4.0.2, which GHSA-6fmv-xxpf-w3cw
   affects. Published library dependencies are unchanged.
+- Move the Jakarta fixture to Selenium 4.54.0 and its matching browser image.
+  Selenium now brings Guava 33.8.0 itself, so the fixture's Guava pin is gone.
+  Published library dependencies are unchanged.
 - Build with Maven 3.10.2, the second 3.10.0 bugfix release, through the
   committed wrapper and require it for signed releases. Ordinary builds still
   accept Maven 3.9.16 or later (validation:

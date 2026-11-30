@@ -405,6 +405,25 @@ class DependencySubmissionPolicy(unittest.TestCase):
         for dep in app.iter('{%s}dependency' % version.NS['p']):
             self.assertNotEqual('tools.jackson.core', dep.findtext(
                 'p:groupId', namespaces=version.NS))
+        # Selenium 4.54.0 brings Guava 33.8.0 itself; a test-classpath pin
+        # would only hide a later Selenium's newer Guava.
+        for dep in app.iterfind(
+                'p:dependencyManagement/p:dependencies/p:dependency', version.NS):
+            self.assertNotEqual('guava', dep.findtext(
+                'p:artifactId', namespaces=version.NS))
+
+    def test_selenium_client_matches_browser_image(self):
+        app = ET.parse(ROOT / 'jakarta-test/pom.xml').getroot()
+        client = app.findtext('p:properties/p:selenium.version', namespaces=version.NS)
+        fixture = (ROOT / 'jakarta-test/src/test/java/org/owasp/encoder/testing/'
+                   'jakarta_test/BrowserFixture.java').read_text()
+        image = re.search(r'selenium/standalone-chrome:([0-9.]+)-\d{8}@sha256:([0-9a-f]{64})',
+                          fixture)
+        self.assertIsNotNone(image)
+        self.assertEqual(client, image.group(1))
+        readme = (ROOT / 'jakarta-test/README.md').read_text()
+        self.assertIn('`selenium/standalone-chrome:%s-' % client, readme)
+        self.assertIn(image.group(2), readme)
 
     def test_publisher_realm_keeps_httpcore_on_its_httpclient_line(self):
         # No CI job runs the Central publisher, so a green build says nothing
