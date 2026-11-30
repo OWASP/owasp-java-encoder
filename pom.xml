@@ -207,6 +207,10 @@
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-wrapper-plugin</artifactId>
                     <version>3.3.4</version>
+                    <dependencies>
+                        <!-- GHSA-6fmv-xxpf-w3cw: the wrapper plugin brings Plexus Utils 4.0.2. -->
+                        <dependency><groupId>org.codehaus.plexus</groupId><artifactId>plexus-utils</artifactId><version>4.0.3</version></dependency>
+                    </dependencies>
                 </plugin>
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
@@ -577,6 +581,10 @@
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>build-helper-maven-plugin</artifactId>
                 <version>3.9.0</version>
+                <dependencies>
+                    <!-- GHSA-6fmv-xxpf-w3cw: Build Helper 3.9.0 brings Plexus Utils 4.0.2 through file-management. -->
+                    <dependency><groupId>org.codehaus.plexus</groupId><artifactId>plexus-utils</artifactId><version>4.0.3</version></dependency>
+                </dependencies>
                 <executions>
                     <execution>
                         <id>module-descriptor-sources</id>
