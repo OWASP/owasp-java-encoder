@@ -27,6 +27,9 @@ unchanged. [1.6.0 is available from Central](releases/1.6.0-central-publication.
   GHSA-ccrj-gw8r-854m. Published library dependencies are unchanged.
 - Refresh the Versions, Exec, Build Helper and Animal Sniffer plugins and the
   japicmp engine. Published library dependencies are unchanged.
+- Pin Plexus Utils 4.0.3 in the Build Helper and Maven Wrapper plugin realms.
+  Build Helper 3.9.0 otherwise resolves 4.0.2, which GHSA-6fmv-xxpf-w3cw
+  affects. Published library dependencies are unchanged.
 - Build with Maven 3.10.2, the second 3.10.0 bugfix release, through the
   committed wrapper and require it for signed releases. Ordinary builds still
   accept Maven 3.9.16 or later (validation:

@@ -329,6 +329,8 @@ class DependencySubmissionPolicy(unittest.TestCase):
                 'maven-clean-plugin': '4.',
                 'maven-resources-plugin': '3.',
                 'maven-antrun-plugin': '4.',
+                'maven-wrapper-plugin': '4.',
+                'build-helper-maven-plugin': '4.',
                 'maven-source-plugin': '4.',
                 'maven-javadoc-plugin': '4.',
                 'jacoco-maven-plugin': '3.',
