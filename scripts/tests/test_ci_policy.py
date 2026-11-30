@@ -346,6 +346,7 @@ class DependencySubmissionPolicy(unittest.TestCase):
                 'spring-boot-maven-plugin': '3.',
             },
         }
+        all_pins = []
         for name, lines in expected.items():
             pom = ET.parse(ROOT / name).getroot()
             pinned = {}
@@ -364,6 +365,15 @@ class DependencySubmissionPolicy(unittest.TestCase):
                 with self.subTest(pom=name, plugin=artifact):
                     self.assertTrue(pinned[artifact].startswith(line),
                                     pinned[artifact])
+                    # GHSA-6fmv-xxpf-w3cw affects < 3.6.1 and 4.0.0-4.0.2.
+                    floor = (3, 6, 1) if line == '3.' else (4, 0, 3)
+                    self.assertGreaterEqual(
+                        tuple(int(n) for n in pinned[artifact].split('.')), floor)
+            all_pins.extend(pinned.values())
+        # Each major line moves as one reviewed version, never piecemeal.
+        for line in ('3.', '4.'):
+            self.assertEqual(1, len({v for v in all_pins if v.startswith(line)}),
+                             sorted(all_pins))
 
     def test_only_executed_plugins_are_submitted(self):
         workflow = (ROOT / '.github/workflows/dependency-submission.yaml').read_text()
