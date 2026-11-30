@@ -33,6 +33,10 @@ unchanged. [1.6.0 is available from Central](releases/1.6.0-central-publication.
 - Move the Jakarta fixture to Selenium 4.54.0 and its matching browser image.
   Selenium now brings Guava 33.8.0 itself, so the fixture's Guava pin is gone.
   Published library dependencies are unchanged.
+- Move the ten Plexus Utils 4.x plugin-realm pins from 4.0.3 to 4.2.0, which
+  stops file deletion from following symbolic links out of the tree. A policy
+  test now rejects any pin in a known advisory range. Published library
+  dependencies are unchanged.
 - Build with Maven 3.10.2, the second 3.10.0 bugfix release, through the
   committed wrapper and require it for signed releases. Ordinary builds still
   accept Maven 3.9.16 or later (validation:
