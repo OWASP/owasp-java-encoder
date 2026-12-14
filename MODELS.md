@@ -20,13 +20,13 @@ does not establish that a review ran.
 
 | Step | Model | Java Encoder responsibility |
 | --- | --- | --- |
-| 1. Build | Astra (`gpt-6-astra`, through Codex) | Implements one scoped issue or fix on a clean branch based on `main`, reads the context and compatibility contracts, adds regression coverage, and prepares the change for review. |
+| 1. Build | Astra 6.3 (`gpt-6.3-astra`, through Codex) | Implements one scoped issue or fix on a clean branch based on `main`, reads the context and compatibility contracts, adds regression coverage, and prepares the change for review. |
 | 2. Second build | Opus 5.5 (`claude-opus-5-5`, through Claude Code) | Checks the implementation and tests, corrects gaps within scope, and simplifies code without weakening parser protection or changing contracts accidentally. |
-| 3. Independent review | Sol 6.1 (`gpt-6.1-sol`, through Codex) | Reviews Java correctness, streaming behavior, exact output, public API and packaged-consumer compatibility. |
+| 3. Independent review | Sol 6.2 (`gpt-6.2-sol`, through Codex) | Reviews Java correctness, streaming behavior, exact output, public API and packaged-consumer compatibility. |
 | 3. Independent review | Daybreak Blue (the Codex model-picker entry; `gpt-daybreak-blue-latest`) | Examines parser-boundary attacks, context confusion and resource exhaustion. Explicitly select Blue access and run the preflight below. Record the requested alias, any returned model identity, and access program separately. |
 | 3. Independent review | Mythos 5.2 (`claude-mythos-5-2`, through Claude Code; requires verified access) | Challenges security assumptions with primary specifications and adversarial parser tests, including trusted/untrusted fragment composition. |
 | 3. Independent review | Sonnet 5.5 (`claude-sonnet-5-5`, through Claude Code) | Checks Javadocs, examples and migration notes for accurate context selection, complete surrounding syntax, concision and plain US English. |
-| 4. Resolve and deliver | Astra (`gpt-6-astra`, through Codex) | Resolves findings with evidence, validates the final revision, and reports the verdict, remaining blockers and results to the operator. |
+| 4. Resolve and deliver | Astra 6.3 (`gpt-6.3-astra`, through Codex) | Resolves findings with evidence, validates the final revision, and reports the verdict, remaining blockers and results to the operator. |
 
 ### Start here: scope and orchestration
 
@@ -93,20 +93,21 @@ mkdir -p "$review_dir/empty"
 After selecting `review_model` and its role file, prepare the per-slot input:
 
 ```sh
-review_model=gpt-6.1-sol
+review_model=gpt-6.2-sol
 review_input="$review_dir/$review_model.input.txt"
 cat "$review_role_file" "$review_packet" > "$review_input"
 shasum -a 256 "$review_packet" "$review_input"
 ```
 
-Use `gpt-6.1-sol` for independent review or `gpt-6-astra` for proposal analysis
+Use `gpt-6.2-sol` for independent review or `gpt-6.3-astra` for proposal analysis
 and resolution. Feed the input through stdin rather than embedding it in a shell
 argument. The final report and JSONL event log are separate artifacts:
 
 ```sh
 codex exec --ignore-user-config --ephemeral --skip-git-repo-check \
   -C "$review_dir/empty" -s read-only \
-  -m "$review_model" -c 'model_reasoning_effort="high"' \
+  -m "$review_model" --cyber-access-program standard \
+  -c 'model_reasoning_effort="high"' \
   --json -o "$review_dir/$review_model.txt" \
   < "$review_input" > "$review_dir/$review_model.jsonl" \
   2> "$review_dir/$review_model.stderr"
@@ -161,8 +162,8 @@ is allowed.
 Official references for troubleshooting:
 [Codex CLI](https://developers.openai.com/codex/cli/reference),
 [Codex app-server](https://developers.openai.com/codex/app-server),
-[Astra](https://developers.openai.com/api/docs/models/gpt-6-astra),
-[Sol 6.1](https://developers.openai.com/api/docs/models/gpt-6.1-sol),
+[Astra 6.3](https://developers.openai.com/api/docs/models/gpt-6.3-astra),
+[Sol 6.2](https://developers.openai.com/api/docs/models/gpt-6.2-sol),
 [Claude models](https://platform.claude.com/docs/en/models/overview),
 [Mythos 5.2](https://platform.claude.com/docs/en/models/mythos-5-2/overview),
 and [Claude CLI](https://code.claude.com/docs/en/cli-reference).
