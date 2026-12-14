@@ -37,11 +37,16 @@ unchanged. [1.6.0 is available from Central](releases/1.6.0-central-publication.
   stops file deletion from following symbolic links out of the tree. A policy
   test now rejects any pin in a known advisory range. Published library
   dependencies are unchanged.
-- Build with Maven 3.10.2, the second 3.10.0 bugfix release, through the
-  committed wrapper and require it for signed releases. Ordinary builds still
+- Refresh the isolated Tomcat test engines to 9.0.125 and 10.1.63, Surefire
+  and Failsafe to 3.7.0, Versions to 2.26.0, plexus-archiver to 4.16.1 and
+  the publisher's HttpClient to 5.6.6. Update only the 3.x Plexus Utils pins
+  to 3.7.0. Published library dependencies are unchanged.
+- Build with Maven 3.10.3 through the committed wrapper and require it for
+  signed releases. Ordinary builds still
   accept Maven 3.9.16 or later (validation:
   [3.10.1](releases/maven-3.10.1-validation.md),
-  [3.10.2](releases/maven-3.10.2-validation.md)).
+  [3.10.2](releases/maven-3.10.2-validation.md),
+  [3.10.3](releases/maven-3.10.3-validation.md)).
 
 ## 1.6.0 — 2026-10-18 UTC
 
