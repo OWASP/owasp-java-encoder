@@ -5,6 +5,7 @@ proposal-policy follow-up: 2026-09-28. Jackson and proposal-routing follow-up:
 2026-10-05. Maven 3.10.0 wrapper follow-up: 2026-10-11. Maven 3.10.1 wrapper
 follow-up: 2026-11-16. Maven 3.10.2 wrapper follow-up: 2026-11-23. Build
 Helper Plexus Utils pin, Selenium 4.54.0 and Plexus Utils 4.2.0: 2026-11-30.
+Maven 3.10.3 and plugin updates: 2026-12-14.
 
 PRs [#176](https://github.com/OWASP/owasp-java-encoder/pull/176) and
 [#188](https://github.com/OWASP/owasp-java-encoder/pull/188) mixed ordinary build
@@ -337,12 +338,35 @@ ignore rule, counted from the 3.6 floor, still suppresses routine 4.x
 proposals; security updates remain eligible. Move the 4.x realms together by
 hand after the same review.
 
+## Maven, plugin dependencies and JSP engines — 2026-12-14
+
+- Use Maven **3.10.3** for the wrapper and signing profile (#292). Keep both
+  wrapper scripts unchanged. The proposed Windows script diff only changed
+  line endings, which `.gitattributes` already sets on checkout. See the
+  [distribution and build checks](../releases/maven-3.10.3-validation.md).
+- Apply #293 to the six Plexus Utils **3.x** declarations only. The
+  [3.7.0 release](https://github.com/codehaus-plexus/plexus-utils/releases/tag/plexus-utils-3.7.0)
+  includes XML reader and serializer fixes. The existing policy test caught
+  the proposed downgrade of all ten 4.2.0 declarations. Keep those on 4.2.0.
+- Update Surefire and Failsafe together to **3.7.0**, Versions to **2.26.0**
+  and plexus-archiver to **4.16.1** (#290). The Plexus Utils and Archiver JAR
+  signatures verify against the same key from Maven's `KEYS` used above,
+  `32118CF76C9EC5D918E54967CA80D1F0EB6CA4BA`.
+- Use HttpClient **5.6.6** in the Central publisher (#291). Its
+  [parent POM](https://repo.maven.apache.org/maven2/org/apache/httpcomponents/client5/httpclient5-parent/5.6.6/httpclient5-parent-5.6.6.pom)
+  specifies HttpCore **5.4.4**. Resolving the release plugins confirmed that
+  version for both httpcore5 and httpcore5-h2 and Plexus Utils 3.7.0 in
+  both the GPG and Central plugins.
+- Keep Jasper and annotations paired at **9.0.125** for the javax engine
+  (#288) and **10.1.63** for the Jakarta engine (#294). Both engines run
+  only in integration tests. Published library dependencies are unchanged.
+
 ## Deferred proposals and reconsideration conditions
 
 | Proposal | Disposition and required evidence before reconsideration |
 | --- | --- |
 | Checkstyle 12.3.1 → 14.1.0 | Keep 12.3.1 for the JDK 17 build. PR #188 fails with Java 21 classfile version 65 on Java 17. Reconsider with a separately reviewed build/release-JDK migration and source-policy validation; this is not a claim that the old engine has upstream support. |
-| Plexus Utils 3.6.2 → 4.1.0 in GPG/Central plugin dependencies | Keep the reviewed 3.6 mitigation, at 3.6.4 since 2026-11-23. The [upstream 4.x migration](https://github.com/codehaus-plexus/plexus-utils) moves XML utilities to a separate artifact; 4.1 also changes DirectoryScanner default exclusions. A newer major is not a drop-in plugin-realm security fix. Reconsider with actual plugin linkage, isolated signing/bundle/rehearsal evidence, transitive-advisory review and repeatable payloads. |
+| Plexus Utils 3.6.2 → 4.1.0 in GPG/Central plugin dependencies | Keep the reviewed 3.x mitigation, at 3.7.0 since 2026-12-14. The [upstream 4.x migration](https://github.com/codehaus-plexus/plexus-utils) moves XML utilities to a separate artifact; 4.1 also changes DirectoryScanner default exclusions. A newer major is not a drop-in plugin-realm security fix. Reconsider with actual plugin linkage, isolated signing/bundle/rehearsal evidence, transitive-advisory review and repeatable payloads. |
 | javax Servlet 3.0.1 → 4.0.1; EL 2.2.5 → 3.0.0 | Keep the test-only minimum API fixtures. These are not bundled production container implementations. Modern engine coverage is separate; replacing the minimum tests would remove evidence for existing consumers. |
 | Jakarta Pages 3.0.0 → 4.0.0 | Keep the published provided Pages 3 API and existing `[3.0,4)` package ranges. Reconsider only with a reviewed minimum-runtime/API migration, public POM implications and compatibility evidence. |
 | Jasper/annotations 9.0.122 or 10.1.60 → 11.0.26 in the isolated tag fixtures | Keep coherent Tomcat 9 (`javax`) and 10.1 (`jakarta`) engines. PR #188 fails the javax engine with missing `javax.servlet.jsp.tagext.SimpleTagSupport` after the Tomcat 11 switch. The optional Boot/browser WAR already exercises Tomcat 11. Patch updates within each engine line come from the separate `/jsp` and `/jakarta` Dependabot entries described below. Cross-line migration needs a separate coverage decision. |
@@ -420,9 +444,9 @@ the engine, so security updates remain eligible there. A policy test requires
 every reactor module that pins these coordinates to have its own entry on its
 expected line.
 
-Plexus Utils has the same problem without that remedy. Eight plugin realms pin
-4.0.3 (ten, on 4.2.0, since 2026-11-30) and six pin the 3.6 line, each on the major line its plugin resolves
-without a pin. Dependabot PR
+Plexus Utils has the same problem without that remedy. Ten plugin realms pin
+4.2.0 and six pin 3.7.0, each on the major line its plugin resolves without a
+pin. Dependabot PR
 [#274](https://github.com/OWASP/owasp-java-encoder/pull/274) proposed 3.6.2 →
 3.6.4, wrote 3.6.4 into all fourteen declarations and passed CI, although that
 moves the 4.0.3 realms back to the 3.x line. A separate change applied 3.6.4 to

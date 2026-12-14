@@ -3,7 +3,7 @@
 Resolved release tags through each authoritative repository Git ref (including
 annotated-tag dereferencing) on 2026-10-18 UTC; Setup Java and CodeQL were
 updated and rechecked on 2026-11-10 UTC, both again on 2026-11-23 UTC, and
-CodeQL again on 2026-11-30 UTC, matching the current workflows.
+CodeQL again on 2026-11-30 and 2026-12-14 UTC, matching the current workflows.
 These are source pins, not claims that runtime tool downloads are made immutable
 by pinning an action.
 
@@ -13,7 +13,7 @@ by pinning an action.
 | `actions/setup-java` | [v6.3.0](https://github.com/actions/setup-java/releases/tag/v6.3.0) | `d1374f8ac74474200d16ef8ecee22c7ae7a51880` |
 | `actions/upload-artifact` | [v7.0.2](https://github.com/actions/upload-artifact/releases/tag/v7.0.2) | `cf430e030ddbb5b0abf93d22962f4752f3646cd9` |
 | `actions/download-artifact` | [v8.0.2](https://github.com/actions/download-artifact/releases/tag/v8.0.2) | `9000827ccba6bdab643e8b6fd33ac0654aef8333` |
-| `github/codeql-action` | [v4.39.5](https://github.com/github/codeql-action/releases/tag/v4.39.5) | `915412ff23e8b7659517e607487dbeae018f2934` |
+| `github/codeql-action` | [v4.39.6](https://github.com/github/codeql-action/releases/tag/v4.39.6) | `819595899d1cfe1cc8699600736abce75d59edb3` |
 | `advanced-security/maven-dependency-submission-action` | [v6.0.1](https://github.com/advanced-security/maven-dependency-submission-action/releases/tag/v6.0.1) | `a64327a7329c9939cf675e458452febe1894a70c` |
 
 CodeQL uses the `init` and `analyze` subactions at the same commit. No other
@@ -86,7 +86,9 @@ pin. Verify the object's type and follow tag targets until it is a commit
   2.27.6, renames "improved incremental analysis" to "overlay analysis" in
   its messages and input descriptions, and updates the bundled minimatch to
   11.0.8 and archiver's readdir-glob to v4. Its other changes are in the
-  action's own CI.
+  action's own CI. v4.39.6 reports cancelled jobs separately in the init
+  post step and updates dependencies including node-forge 1.4.4. The
+  default CodeQL bundle stays at 2.27.6.
 - Maven submission v6.0.1 runs the checkout's Maven command with the pinned
   `com.github.ferstl:depgraph-maven-plugin:4.0.3`, then submits with GitHub's bundled
   dependency toolkit. It has no composite action references. Its source logs
