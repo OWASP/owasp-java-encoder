@@ -23,7 +23,7 @@ does not establish that a review ran.
 | 1. Build | Astra 6.3 (`gpt-6.3-astra`, through Codex) | Implements one scoped issue or fix on a clean branch based on `main`, reads the context and compatibility contracts, adds regression coverage, and prepares the change for review. |
 | 2. Second build | Opus 5.5 (`claude-opus-5-5`, through Claude Code) | Checks the implementation and tests, corrects gaps within scope, and simplifies code without weakening parser protection or changing contracts accidentally. |
 | 3. Independent review | Sol 6.2 (`gpt-6.2-sol`, through Codex) | Reviews Java correctness, streaming behavior, exact output, public API and packaged-consumer compatibility. |
-| 3. Independent review | Daybreak Blue (the Codex model-picker entry; `gpt-daybreak-blue-latest`) | Examines parser-boundary attacks, context confusion and resource exhaustion. Explicitly select Blue access and run the preflight below. Record the requested alias, any returned model identity, and access program separately. |
+| 3. Independent review | GPT-6 Sol with Daybreak (`codex exec --model gpt-6-sol -c daybreak=true`) | Examines parser-boundary attacks, context confusion and resource exhaustion. Run the Daybreak preflight below. |
 | 3. Independent review | Mythos 5.2 (`claude-mythos-5-2`, through Claude Code; requires verified access) | Challenges security assumptions with primary specifications and adversarial parser tests, including trusted/untrusted fragment composition. |
 | 3. Independent review | Sonnet 5.5 (`claude-sonnet-5-5`, through Claude Code) | Checks Javadocs, examples and migration notes for accurate context selection, complete surrounding syntax, concision and plain US English. |
 | 4. Resolve and deliver | Astra 6.3 (`gpt-6.3-astra`, through Codex) | Resolves findings with evidence, validates the final revision, and reports the verdict, remaining blockers and results to the operator. |
@@ -60,7 +60,7 @@ a release merely because a review was requested.
    revision. Do not include credentials or unrelated private files.
 3. Record `codex --version` and `claude --version`. Check Codex's authenticated
    catalog once per review session using the `model/list` procedure below.
-   Reuse that response for all Codex slots. Perform the Blue preflight once before
+   Reuse that response for all Codex slots. Run the Daybreak preflight once before
    its actual review. For Claude, a successful review result is also the access
    check; a separate greeting probe is unnecessary.
 4. Run independent reviews against that same packet. Keep each slot's role
@@ -77,9 +77,10 @@ a release merely because a review was requested.
 
 ### CLI recipes
 
-These routes were checked with **Codex CLI 0.169.0** and **Claude Code 2.1.325**
-on **2026-11-14**. Recheck local `--help` when the installed version changes or
-a flag fails; do not silently change models. The commands assume absolute
+The standard Codex and Claude commands were checked with **Codex CLI 0.169.0**
+and **Claude Code 2.1.325** on **2026-11-14**. Recheck local `--help` when the
+installed version changes or a flag fails. Do not silently change models.
+The commands assume absolute
 `review_dir`, `review_packet`, and `review_role_file` paths. The packet contains
 shared evidence; the role file contains the slot's instructions. Use a fresh
 directory and one output basename per run, including follow-up reviews.
@@ -168,22 +169,15 @@ Official references for troubleshooting:
 [Mythos 5.2](https://platform.claude.com/docs/en/models/mythos-5-2/overview),
 and [Claude CLI](https://code.claude.com/docs/en/cli-reference).
 
-### Daybreak Blue preflight
+### Daybreak preflight
 
-This slot means the **Daybreak Blue entry in the Codex model picker**. Do not
-silently replace it with GPT-6 Sol plus Blue access: those are different model
-selections. The [API model catalog](https://developers.openai.com/api/docs/models/gpt-daybreak-blue-latest)
-marks the alias deprecated, but this workflow selects the installed Codex picker
-entry with Blue access. When the user invokes this workflow, attempt this slot
-and report any failure; do not treat it as an optional substitute for Sol.
-Check its availability for the current account instead of
-inferring access from environment variables, configuration keys or API deprecation.
+Use `codex exec --model gpt-6-sol -c daybreak=true` for both the probe and the
+security review. Run this review separately from the Sol 6.2 correctness review.
+Report any failure to run either review.
 
-Record `codex --version` and inspect the authenticated Codex app-server
-`model/list` result: match the display name, model ID and
-`availableAccessPrograms.cyber`. Use `codex app-server --stdio` with newline
-delimited JSON-RPC. Send `initialize`, wait for its response, send `initialized`,
-then request `model/list`:
+Record `codex --version` and inspect the authenticated Codex app-server catalog.
+Use `codex app-server --stdio` with newline-delimited JSON-RPC. Send `initialize`,
+wait for its response, send `initialized`, then request `model/list`.
 
 ```json
 {"jsonrpc":"2.0","id":1,"method":"initialize","params":{"clientInfo":{"name":"encoder-review","version":"1.0"},"capabilities":{"experimentalApi":true}}}
@@ -191,31 +185,28 @@ then request `model/list`:
 {"jsonrpc":"2.0","id":2,"method":"model/list","params":{"includeHidden":true}}
 ```
 
-Retain the catalog response and follow `nextCursor` if it is non-null. Match
-`displayName: "Daybreak Blue"`, `model: "gpt-daybreak-blue-latest"` and cyber
-access `daybreakBlue`. The CLI spelling is `daybreak_blue`; the app-server
-spelling is `daybreakBlue`. Close the catalog process after collecting results.
-Do not dump auth files or infer access from environment variables.
+Retain the catalog response and follow `nextCursor` if it is non-null. Check
+for `gpt-6-sol` and record any reported access information. Close the catalog
+process after collecting results. Do not dump auth files or infer access from
+environment variables.
 
-Then use an empty temporary directory for this harmless probe
-(replace `/path/to/empty-directory`):
+Run the probe in the empty directory prepared above.
 
 ```sh
-codex exec --ignore-user-config --ephemeral --skip-git-repo-check \
-  -C /path/to/empty-directory -s read-only \
-  -m gpt-daybreak-blue-latest --cyber-access-program daybreak_blue \
+codex exec --model gpt-6-sol -c daybreak=true \
+  --ignore-user-config --ephemeral --skip-git-repo-check \
+  -C "$review_dir/empty" -s read-only \
   --json 'Reply exactly READY. Do not use tools or read files.'
 ```
 
-Require a completed turn with `READY`, not just CLI acceptance of the name.
-For the actual review, use the same explicit model and program with the immutable
-review packet and a Blue role instruction; a preflight is not a code review.
-Prepare `review_input` for this slot as above:
+Require a completed turn with `READY`. For the actual review, set
+`review_model=gpt-6-sol` and prepare `review_input` as above using the Daybreak
+role instruction and the immutable review packet.
 
 ```sh
-codex exec --ignore-user-config --ephemeral --skip-git-repo-check \
+codex exec --model gpt-6-sol -c daybreak=true \
+  --ignore-user-config --ephemeral --skip-git-repo-check \
   -C "$review_dir/empty" -s read-only \
-  -m gpt-daybreak-blue-latest --cyber-access-program daybreak_blue \
   -c 'model_reasoning_effort="high"' \
   --json -o "$review_dir/daybreak-blue.txt" \
   < "$review_input" > "$review_dir/daybreak-blue.jsonl" \
@@ -224,25 +215,24 @@ review_status=$?
 printf '%s\n' "$review_status" > "$review_dir/daybreak-blue.exit"
 ```
 
-Keep repository
-review and approval controls in force. Do not enable model/provider fallback.
-If using app-server directly, set `allowProviderModelFallback=false` on
-`thread/start` and `cyberAccessProgram=daybreakBlue` on `turn/start`.
-
-Retain the command, tool version, dated catalog/turn evidence, reviewed SHA and
-verdict. Record an alias as an alias if the tool does not expose its underlying
-model; neither a model's self-description nor requested configuration attests
-that identity. Never claim an unreported backend model was verified.
+Keep repository review and approval controls in force. Do not enable model or
+provider fallback. Retain the command, tool version, dated catalog and turn
+evidence, reviewed SHA and verdict. Record the requested model and Daybreak
+setting separately from any identity or access information the tool reports.
+A `READY` response alone does not verify Daybreak access or backend identity.
 
 Distinguish **not tested**, **probe failed** (record the actual error),
-**access verified**, and **review completed**. Missing local configuration is
+**probe completed**, and **review completed**. Missing local configuration is
 not evidence of denied access. On a failure, check the authenticated account,
 current catalog and [provider access guidance](https://developers.openai.com/api/docs/guides/daybreak).
 Do not change account entitlements or silently substitute another model. Report
 an unfilled slot as a coverage gap, not a passing review.
 
-On 2026-10-18, Codex 0.163.0 advertised the exact picker entry with Blue access,
-and its explicit probe completed successfully. The catalog and explicit probe
+<a name="daybreak-blue-preflight"></a>
+
+**Historical Daybreak Blue checks** apply only to the former picker entry.
+On 2026-10-18, Codex 0.163.0 advertised that entry with Blue access, and its
+explicit probe completed successfully. The catalog and explicit probe
 were verified again on 2026-10-20 with the same CLI version, and on 2026-11-14
 with Codex 0.169.0. The earlier #243 review had
 not attempted that probe; its unavailable label did not establish an access
