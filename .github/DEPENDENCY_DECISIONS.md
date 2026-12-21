@@ -5,7 +5,7 @@ proposal-policy follow-up: 2026-09-28. Jackson and proposal-routing follow-up:
 2026-10-05. Maven 3.10.0 wrapper follow-up: 2026-10-11. Maven 3.10.1 wrapper
 follow-up: 2026-11-16. Maven 3.10.2 wrapper follow-up: 2026-11-23. Build
 Helper Plexus Utils pin, Selenium 4.54.0 and Plexus Utils 4.2.0: 2026-11-30.
-Maven 3.10.3 and plugin updates: 2026-12-14.
+Maven 3.10.3 and plugin updates: 2026-12-14. Build and publisher updates: 2026-12-21.
 
 PRs [#176](https://github.com/OWASP/owasp-java-encoder/pull/176) and
 [#188](https://github.com/OWASP/owasp-java-encoder/pull/188) mixed ordinary build
@@ -360,6 +360,20 @@ hand after the same review.
 - Keep Jasper and annotations paired at **9.0.125** for the javax engine
   (#288) and **10.1.63** for the Jakarta engine (#294). Both engines run
   only in integration tests. Published library dependencies are unchanged.
+
+## Build and test dependencies — 2026-12-21
+
+[PR #299](https://github.com/OWASP/owasp-java-encoder/pull/299) updates
+japicmp to **1.0.0** and Animal Sniffer to **1.30.0**. Remove the Guava
+override from the Exec plugin. Maven resolved Guava **33.8.0-jre** through
+japicmp itself, meeting the November removal condition.
+In separate copies of the built JARs, renaming `Encode.forHtml` in core and
+`EncodingTag.setValue` in each adapter caused the API check to reject all
+three changes against 1.6.0.
+
+Jackson **2.23.1** applies to core tests and the Central publisher. Spring
+Boot **4.2.1** brings Tomcat **11.0.30** to the unpublished Jakarta fixture.
+Published library dependencies are unchanged.
 
 ## Deferred proposals and reconsideration conditions
 

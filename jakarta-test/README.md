@@ -38,8 +38,8 @@ A local Chrome-only diagnostic for the JavaScript suite remains available with
 
 ## Framework and API boundaries
 
-As reviewed on 2026-11-30, this fixture uses supported Spring Boot **4.2.0** and
-its managed dependencies, on JDK **17**, with Tomcat/Jasper **11.0.27**
+As reviewed on 2026-12-21, this fixture uses Spring Boot **4.2.1** and
+its managed dependencies, on JDK **17**, with Tomcat/Jasper **11.0.30**
 (Servlet **6.1**, Pages **4.0**, EL **6.0**). The deliberate BOM override is
 Selenium **4.54.0**, aligned with the current reviewed browser image; Boot manages
 4.51.0. Selenium 4.54.0 brings the test-only Guava **33.8.0** itself, which fixes

@@ -230,7 +230,7 @@ are verified separately from the deterministic unsigned payload. Never rebuild o
 replace the retained 1.4.1 release to retrofit reproducibility.
 
 The publisher's isolated dependencies override Jackson core/databind and
-annotations, now at 2.23.0 and 2.23, HttpClient 5.6.6 and HttpCore/httpcore5-h2
+annotations, now at 2.23.1 and 2.23, HttpClient 5.6.6 and HttpCore/httpcore5-h2
 5.4.4. The upstream
 0.11.0 dependency versions matched OSV advisories in the dated
 [September validation](docs/archive/maintenance-2026-09/batch-04-validation.md#release-plugin-dependency-follow-up-187).
