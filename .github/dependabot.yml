@@ -90,8 +90,8 @@ updates:
         update-types:
           - version-update:semver-minor
           - version-update:semver-major
-      # The Central publisher's HttpClient 5.6 pin was built against HttpCore
-      # 5.4, and no CI job runs that realm. Move both together by hand.
+      # HttpClient 5.7 uses HttpCore 5.5 in the Central publisher. Review
+      # the next line change together for all three pins outside CI.
       - dependency-name: org.apache.httpcomponents.core5:httpcore5
         update-types:
           - version-update:semver-minor

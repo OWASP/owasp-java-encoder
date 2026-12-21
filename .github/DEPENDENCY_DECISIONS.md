@@ -5,7 +5,7 @@ proposal-policy follow-up: 2026-09-28. Jackson and proposal-routing follow-up:
 2026-10-05. Maven 3.10.0 wrapper follow-up: 2026-10-11. Maven 3.10.1 wrapper
 follow-up: 2026-11-16. Maven 3.10.2 wrapper follow-up: 2026-11-23. Build
 Helper Plexus Utils pin, Selenium 4.54.0 and Plexus Utils 4.2.0: 2026-11-30.
-Maven 3.10.3 and plugin updates: 2026-12-14.
+Maven 3.10.3 and plugin updates: 2026-12-14. Build and publisher updates: 2026-12-21.
 
 PRs [#176](https://github.com/OWASP/owasp-java-encoder/pull/176) and
 [#188](https://github.com/OWASP/owasp-java-encoder/pull/188) mixed ordinary build
@@ -360,6 +360,37 @@ hand after the same review.
 - Keep Jasper and annotations paired at **9.0.125** for the javax engine
   (#288) and **10.1.63** for the Jakarta engine (#294). Both engines run
   only in integration tests. Published library dependencies are unchanged.
+
+## Build and test dependencies — 2026-12-21
+
+[PR #299](https://github.com/OWASP/owasp-java-encoder/pull/299) updates
+japicmp to **1.0.0** and Animal Sniffer to **1.30.0**. Remove the Guava
+override from the Exec plugin. Maven resolved Guava **33.8.0-jre** through
+japicmp itself, meeting the November removal condition.
+In separate copies of the built JARs, renaming `Encode.forHtml` in core and
+`EncodingTag.setValue` in each adapter caused the API check to reject all
+three changes against 1.6.0.
+
+Jackson **2.23.1** applies to core tests and the Central publisher. Spring
+Boot **4.2.1** brings Tomcat **11.0.30** to the unpublished Jakarta fixture.
+Published library dependencies are unchanged.
+
+## Publisher HTTP stack — 2026-12-21
+
+Dependabot [#300](https://github.com/OWASP/owasp-java-encoder/pull/300)
+updates HttpClient alone. Its [5.7 parent POM](https://repo.maven.apache.org/maven2/org/apache/httpcomponents/client5/httpclient5-parent/5.7/httpclient5-parent-5.7.pom)
+imports the HttpCore 5.5.1 BOM. Move both `httpcore5` and `httpcore5-h2`
+to **5.5.1** with HttpClient **5.7** in the Central publisher. Keep patch
+updates grouped and review future line changes together. The policy check
+accepts a two-part release such as 5.7 and still requires identical Core pins.
+
+The 0.12.0 publisher built an unsigned POM-only bundle locally with these
+versions and Jackson 2.23.1.
+The fixture used `skipUpload=true` and `ignorePublishedComponents=false`.
+A second fixture sent the bundle and queried its status on a loopback test
+server with dummy credentials. This exercised the HTTP client without
+contacting Central. Before releasing with this stack, confirm signing and
+Central validation in a release rehearsal and drop the staged deployment.
 
 ## Deferred proposals and reconsideration conditions
 
