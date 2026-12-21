@@ -50,6 +50,7 @@ unchanged. [1.6.0 is available from Central](releases/1.6.0-central-publication.
 - Update japicmp to 1.0.0 and remove its redundant Guava pin. Update Animal
   Sniffer and the Jackson dependencies used in tests and publishing.
   Move the Jakarta fixture to Spring Boot 4.2.1. Published library dependencies are unchanged.
+- Update the Central publisher to HttpClient 5.7 and HttpCore 5.5.1.
 
 ## 1.6.0 — 2026-10-18 UTC
 

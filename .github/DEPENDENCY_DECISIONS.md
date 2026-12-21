@@ -375,6 +375,23 @@ Jackson **2.23.1** applies to core tests and the Central publisher. Spring
 Boot **4.2.1** brings Tomcat **11.0.30** to the unpublished Jakarta fixture.
 Published library dependencies are unchanged.
 
+## Publisher HTTP stack — 2026-12-21
+
+Dependabot [#300](https://github.com/OWASP/owasp-java-encoder/pull/300)
+updates HttpClient alone. Its [5.7 parent POM](https://repo.maven.apache.org/maven2/org/apache/httpcomponents/client5/httpclient5-parent/5.7/httpclient5-parent-5.7.pom)
+imports the HttpCore 5.5.1 BOM. Move both `httpcore5` and `httpcore5-h2`
+to **5.5.1** with HttpClient **5.7** in the Central publisher. Keep patch
+updates grouped and review future line changes together. The policy check
+accepts a two-part release such as 5.7 and still requires identical Core pins.
+
+The 0.12.0 publisher built an unsigned POM-only bundle locally with these
+versions and Jackson 2.23.1.
+The fixture used `skipUpload=true` and `ignorePublishedComponents=false`.
+A second fixture sent the bundle and queried its status on a loopback test
+server with dummy credentials. This exercised the HTTP client without
+contacting Central. Before releasing with this stack, confirm signing and
+Central validation in a release rehearsal and drop the staged deployment.
+
 ## Deferred proposals and reconsideration conditions
 
 | Proposal | Disposition and required evidence before reconsideration |

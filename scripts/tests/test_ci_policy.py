@@ -440,7 +440,7 @@ class DependencySubmissionPolicy(unittest.TestCase):
         # about its HTTP stack. #272 proposed HttpCore 5.5 under HttpClient
         # 5.6.5, which was built against HttpCore 5.4. Add a line here only
         # with the HttpCore line that HttpClient release was built against.
-        built_against = {'5.6.': '5.4.'}
+        built_against = {'5.7': '5.5'}
         dependabot = (ROOT / '.github/dependabot.yml').read_text()
         match = re.search(r'^      httpcomponents:\n((?: {8}.*\n)+)', dependabot,
                           re.M)
@@ -467,12 +467,14 @@ class DependencySubmissionPolicy(unittest.TestCase):
                     pins[artifact] = dependency.findtext(
                         'p:version', namespaces=version.NS)
         self.assertEqual({'httpclient5', 'httpcore5', 'httpcore5-h2'}, set(pins))
-        client_line = next((line for line in built_against
-                            if pins['httpclient5'].startswith(line)), None)
-        self.assertIsNotNone(client_line, pins)
+        # Apache omits the patch component for the first release of a line.
+        for pin in pins.values():
+            self.assertRegex(pin, r'^\d+\.\d+(?:\.\d+)?$')
+        client_line = '.'.join(pins['httpclient5'].split('.')[:2])
+        core_line = '.'.join(pins['httpcore5'].split('.')[:2])
+        self.assertIn(client_line, built_against, pins)
         self.assertEqual(pins['httpcore5'], pins['httpcore5-h2'])
-        self.assertTrue(pins['httpcore5'].startswith(built_against[client_line]),
-                        pins)
+        self.assertEqual(built_against[client_line], core_line, pins)
 
     def test_consumer_fixture_downloader_uses_submitted_patched_realm(self):
         workflow = (ROOT / '.github/workflows/dependency-submission.yaml').read_text()
