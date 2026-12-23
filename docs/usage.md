@@ -60,12 +60,12 @@ These are server-side source-text boundaries. JavaScript runtime concatenation
 happens after HTML parsing and is a different operation; later inserting the
 result into an HTML-parsing API introduces another context to secure.
 
-This correction changes emitted text. HTML-script JavaScript uses additional
-hex escapes (including `\x2d` for hyphen and escapes for both cases of the
-letters in `script`) while preserving the JavaScript string value. In
-1.6.0, only a final `C`, `I`, `P`, `R`, `S`, or `T` (either case) receives that
-letter escape; interior letters remain readable. For example, `script` becomes
-`scrip\x74` and `http://google.com` becomes `http:\/\/google.com`.
+In **1.6.0**, `forJavaScript` and `forJavaScriptBlock` escape a letter from
+`script` (either case) only when it ends the input. For example, `script`
+becomes `scrip\x74` and `http://google.com` becomes `http:\/\/google.com`.
+**1.5.0–1.5.1** escaped those letters throughout the input. Both versions
+of the rule preserve the JavaScript string value and escape punctuation
+such as the hyphen (`\x2d`).
 The punctuation and terminal-letter escapes together prevent recognized HTML
 script tokens across both boundaries. A name such as `</scripture>` is not a
 script end tag; HTML does not ignore spaces between tag-name letters.
@@ -132,7 +132,7 @@ identifiers; a browser need not be able to fetch them. Advanced identifiers:
 `https://www.owasp.org/index.php/OWASP_Java_Encoder_Project#advanced`.
 Use only the basic or advanced declaration for a given prefix.
 
-On **1.5**, both basic taglibs contain these tags and same-named EL functions:
+Since **1.5.0**, both basic taglibs have included these tags and matching EL functions:
 `forCDATA`, `forHtml`, `forHtmlContent`, `forHtmlAttribute`,
 `forHtmlUnquotedAttribute`, `forJavaScript`, `forJson`, `forCssString`, `forCssUrl`,
 `forUri`, `forUriComponent`, `forXml`, `forXmlContent`, `forXmlAttribute`, `forXml11`.

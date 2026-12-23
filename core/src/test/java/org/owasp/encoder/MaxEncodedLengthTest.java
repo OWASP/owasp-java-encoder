@@ -45,9 +45,9 @@ import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 /**
- * Checks that {@link Encoder#maxEncodedLength(int)} is an upper bound for every
- * encoder.  {@link Encode} sizes its fallback buffers from this bound, so an
- * underestimate makes the String-returning methods fail.
+ * Checks that each registered encoder stays within its
+ * {@link Encoder#maxEncodedLength(int)} bound for every UTF-16 code unit,
+ * both repeated and paired with selected following characters.
  */
 public class MaxEncodedLengthTest {
 
