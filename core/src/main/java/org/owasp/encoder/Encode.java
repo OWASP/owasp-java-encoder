@@ -491,16 +491,16 @@ public final class Encode {
 //    }
 
     /**
-     * Encodes for CSS strings.  The context must be surrounded by quotation
-     * characters.  It is safe for use in both style blocks and attributes in
-     * HTML.
+     * Encodes the contents of a quoted CSS string. Supply the quotes and
+     * pass the complete string value to this method. For a URL, validate
+     * its scheme and destination first and see {@link #forCssUrl(String)}.
+     * In a quoted HTML style attribute, also encode the complete CSS value
+     * with {@link #forHtmlAttribute(String)}.
      *
      * <b>Example JSP Usage</b>
      * <pre>
-     *     &lt;div style="background: url('&lt;%=Encode.forCssString(...)%&gt;');"&gt;
-     *
-     *     &lt;style type="text/css"&gt;
-     *         background: url('&lt;%=Encode.forCssString(...)%&gt;');
+     *     &lt;style&gt;
+     *         .label::before { content: "&lt;%= Encode.forCssString(label) %&gt;"; }
      *     &lt;/style&gt;
      * </pre>
      *
@@ -527,14 +527,11 @@ public final class Encode {
      * example, the tab character is encoded as {@code \9}, not {@code
      * \0009}.</li>
      *
-     * <li>The encoder looks ahead 1 character in the input and
-     * appends a space to an encoding to avoid the next character
-     * becoming part of the hexadecimal encoded sequence.  Thus
-     * &ldquo;{@code '1}&rdquo; is encoded as &ldquo;{@code \27
-     * 1}&rdquo;, and not as &ldquo;{@code \271}&rdquo;.  If a space
-     * is not necessary, it is not included, thus &ldquo;{@code
-     * 'x}&rdquo; is encoded as &ldquo;{@code \27x}&rdquo;, and not as
-     * &ldquo;{@code \27 x}&rdquo;.</li>
+     * <li>After a hexadecimal escape, the encoder adds a separator space if
+     * the next input character is a hexadecimal digit or CSS whitespace.
+     * This keeps a digit from extending the escape and prevents the parser
+     * from consuming a literal space that belongs to the string. For example,
+     * {@code '1} becomes {@code \27 1}, while {@code 'x} becomes {@code \27x}.</li>
      *
      * <li>Surrogate pairs are passed through only if valid.  Invalid
      * surrogate pairs are replaced by an underscore (_).</li>
@@ -569,20 +566,19 @@ public final class Encode {
     }
 
     /**
-     * Encodes for CSS URL contexts.  The context must be surrounded by {@code "url("}
-     * and {@code ")"}.  It is safe for use in both style blocks and attributes in HTML.
-     * Note: this does not do any checking on the quality or safety of the URL
-     * itself.  The caller should ensure that the URL is safe for embedding
-     * (e.g. input validation) by other means.
+     * Encodes a URL for placement inside CSS {@code url(...)}. Validate the
+     * scheme and destination against your application's policy before encoding.
+     * Pass the complete validated URL and supply the surrounding
+     * {@code url(} and {@code )}. In a quoted HTML style attribute, also
+     * encode the complete CSS value with {@link #forHtmlAttribute(String)}.
      *
      * <b>Example JSP Usage</b>
      * <pre>
-     *     &lt;div style="background:url(&lt;%=Encode.forCssUrl(...)%&gt;);"&gt;
-     *
-     *     &lt;style type="text/css"&gt;
-     *         background: url(&lt;%=Encode.forCssUrl(...)%&gt;);
+     *     &lt;style&gt;
+     *         .banner { background-image: url(&lt;%= Encode.forCssUrl(validatedUrl) %&gt;); }
      *     &lt;/style&gt;
      * </pre>
+     *
      * <b>Encoding  Notes</b>
      * <ul>
      *
@@ -607,14 +603,11 @@ public final class Encode {
      * example, the tab character is encoded as {@code \9}, not {@code
      * \0009}.</li>
      *
-     * <li>The encoder looks ahead 1 character in the input and
-     * appends a space to an encoding to avoid the next character
-     * becoming part of the hexadecimal encoded sequence.  Thus
-     * &ldquo;{@code '1}&rdquo; is encoded as &ldquo;{@code \27
-     * 1}&rdquo;, and not as &ldquo;{@code \271}&rdquo;.  If a space
-     * is not necessary, it is not included, thus &ldquo;{@code
-     * 'x}&rdquo; is encoded as &ldquo;{@code \27x}&rdquo;, and not as
-     * &ldquo;{@code \27 x}&rdquo;.</li>
+     * <li>After a hexadecimal escape, the encoder adds a separator space if
+     * the next input character is a hexadecimal digit or CSS whitespace.
+     * The separator keeps a digit from extending the escape. For example,
+     * {@code '1} becomes {@code \27 1}, while {@code 'x} becomes {@code \27x}.
+     * In URL mode, the encoder also escapes the whitespace itself.</li>
      *
      * <li>Surrogate pairs are passed through only if valid.  Invalid
      * surrogate pairs are replaced by an underscore (_).</li>

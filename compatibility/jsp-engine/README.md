@@ -12,8 +12,8 @@ not its JAR. `-DskipTests` skips this integration fixture as well as unit tests.
 
 | Adapter | Test engine | Engine APIs | Engine JVM |
 | --- | --- | --- | --- |
-| `encoder-jsp` | Tomcat/Jasper 9.0.123 | Servlet 4.0 / JSP 2.3 / EL 3.0 (`javax`) | 17 |
-| `encoder-jakarta-jsp` | Tomcat/Jasper 10.1.61 | Servlet 6.0 / Pages 3.1 / EL 5.0 (`jakarta`) | 17 |
+| `encoder-jsp` | Tomcat/Jasper 9.0.125 | Servlet 4.0 / JSP 2.3 / EL 3.0 (`javax`) | 17 |
+| `encoder-jakarta-jsp` | Tomcat/Jasper 10.1.63 | Servlet 6.0 / Pages 3.1 / EL 5.0 (`jakarta`) | 17 |
 
 These maintained engine generations accept the adapters' older provided APIs;
 this does not raise the libraries' Java 8 or API baselines. The separate
@@ -22,14 +22,14 @@ EL 2.2.5 and Pages 3.0 / Servlet 5 / EL 4, including actual Java 8 execution.
 The engines here demonstrate compiler/container integration, not full container
 certification or a running container at every historical API floor.
 
-Versions and the [Tomcat support table](https://tomcat.apache.org/whichversion.html),
-[9.x advisories](https://tomcat.apache.org/security-9.html) and
-[10.x advisories](https://tomcat.apache.org/security-10.html) were reviewed on
-2026-09-25. These versions include the September security fixes. They run only
-as disposable test servers, on a random loopback port, without writable default
-servlets, AJP, HTTP/2, TLS or application authentication configuration.
-Dependabot reviews the plugin dependencies in the adapter POMs; recheck upstream
-advisories with each update and before a release.
+The [December 2026 dependency decisions](../../.github/DEPENDENCY_DECISIONS.md)
+record the engine versions. These fixtures run only as disposable test servers,
+on a random loopback port, without writable default servlets, AJP, HTTP/2, TLS
+or application authentication configuration. Dependabot reviews the plugin
+dependencies in the adapter POMs. With each update and before a release,
+check the [Tomcat support table](https://tomcat.apache.org/whichversion.html)
+and the [9.x](https://tomcat.apache.org/security-9.html) and
+[10.x](https://tomcat.apache.org/security-10.html) advisories.
 
 The current surface is 72 bindings per adapter: 576 exact-byte assertions and
 72 rejected pages on each engine (1,152 byte assertions and 144 rejections total).

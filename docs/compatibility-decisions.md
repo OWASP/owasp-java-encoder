@@ -1,4 +1,4 @@
-# Compatibility and scope decisions — updated 2026-09-27
+# Compatibility and scope decisions — updated 2026-12-23
 
 This record resolves the decision queue in [#142](https://github.com/OWASP/owasp-java-encoder/issues/142)
 and [#149](https://github.com/OWASP/owasp-java-encoder/issues/149). It approves no
@@ -68,11 +68,10 @@ actual output rather than reserving the maximum bound.
 
 ## JavaScript output refinement in 1.6.0 (#243)
 
-This change shipped in the minor release 1.6.0, rather than a patch release. The evaluated values and supported HTML tokenizer protection
-remain intact, but encoded bytes, explicit-flush spelling, and the previous literal
-substring prohibition change. This record describes the migration and parser
-validation requirements; release preparation does not establish publication.
-See the [release record](../releases/1.6.0.md) for status. Existing published artifacts remain unchanged.
+[Release 1.6.0](../releases/1.6.0.md) preserved JavaScript string values and
+HTML tokenizer protection while changing the emitted bytes and the spelling
+of escapes on explicit flush. The narrower substring guarantee described below
+also took effect in 1.6.0.
 
 The script-fragment protection remains, with less escaping of ordinary letters.
 HTML punctuation and whitespace still use the 1.5 escapes. Of the letters in
