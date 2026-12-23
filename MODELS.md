@@ -21,11 +21,11 @@ does not establish that a review ran.
 | Step | Model | Java Encoder responsibility |
 | --- | --- | --- |
 | 1. Build | Astra 6.3 (`gpt-6.3-astra`, through Codex) | Implements one scoped issue or fix on a clean branch based on `main`, reads the context and compatibility contracts, adds regression coverage, and prepares the change for review. |
-| 2. Second build | Opus 5.5 (`claude-opus-5-5`, through Claude Code) | Checks the implementation and tests, corrects gaps within scope, and simplifies code without weakening parser protection or changing contracts accidentally. |
+| 2. Second build | Opus 5.6 (`claude-opus-5-6`, through Claude Code) | Checks the implementation and tests, corrects gaps within scope, and simplifies code without weakening parser protection or changing contracts accidentally. |
 | 3. Independent review | Sol 6.2 (`gpt-6.2-sol`, through Codex) | Reviews Java correctness, streaming behavior, exact output, public API and packaged-consumer compatibility. |
 | 3. Independent review | GPT-6 Sol with Daybreak (`codex exec --model gpt-6-sol -c daybreak=true`) | Examines parser-boundary attacks, context confusion and resource exhaustion. Run the Daybreak preflight below. |
 | 3. Independent review | Mythos 5.2 (`claude-mythos-5-2`, through Claude Code; requires verified access) | Challenges security assumptions with primary specifications and adversarial parser tests, including trusted/untrusted fragment composition. |
-| 3. Independent review | Sonnet 5.5 (`claude-sonnet-5-5`, through Claude Code) | Checks Javadocs, examples and migration notes for accurate context selection, complete surrounding syntax, concision and plain US English. |
+| 3. Independent review | Sonnet 5.6 (`claude-sonnet-5-6`, through Claude Code) | Checks Javadocs, examples and migration notes for accurate context selection, complete surrounding syntax, concision and plain US English. |
 | 4. Resolve and deliver | Astra 6.3 (`gpt-6.3-astra`, through Codex) | Resolves findings with evidence, validates the final revision, and reports the verdict, remaining blockers and results to the operator. |
 
 ### Start here: scope and orchestration
@@ -116,8 +116,8 @@ review_status=$?
 printf '%s\n' "$review_status" > "$review_dir/$review_model.exit"
 ```
 
-For Claude, use exactly `claude-opus-5-5`, `claude-mythos-5-2`, or
-`claude-sonnet-5-5`. Mythos 5.2 is available only to organizations verified
+For Claude, use exactly `claude-opus-5-6`, `claude-mythos-5-2`, or
+`claude-sonnet-5-6`. Mythos 5.2 is available only to organizations verified
 through Anthropic's programs; an account without that access fails with a
 "may not have access" error. Report the slot as unfilled in that case rather
 than substituting Fable 5.2 or another model. This packet-only recipe disables tools and MCP servers;
@@ -143,9 +143,9 @@ Tool disabling is not full process isolation: installed settings, hooks and
 managed policies can still apply. Preserve required controls and record any
 behavior that adds context or affects the review. Do not use `--bare` as an isolation
 shortcut: in the verified version it disables OAuth/keychain authentication.
-Do not add `--fallback-model` or permission-bypass flags. `Opus 5.5 Cyber` is
-not a separate model ID in this lineup; use `claude-opus-5-5` and report any
-provider access program only if the tool actually attests it.
+Do not add `--fallback-model` or permission-bypass flags. For Opus, use
+`claude-opus-5-6` without a Cyber suffix. Report provider access programs only
+when the tool confirms them.
 
 For every command, capture the exit code immediately. For Codex require a
 completed turn and a substantive final verdict; an empty output file or a
