@@ -70,8 +70,8 @@ actual output rather than reserving the maximum bound.
 
 [Release 1.6.0](../releases/1.6.0.md) preserved JavaScript string values and
 HTML tokenizer protection while changing the emitted bytes and the spelling
-of escapes on explicit flush. The change to the literal substring guarantee
-below was part of that minor release.
+of escapes on explicit flush. The narrower substring guarantee described below
+also took effect in 1.6.0.
 
 The script-fragment protection remains, with less escaping of ordinary letters.
 HTML punctuation and whitespace still use the 1.5 escapes. Of the letters in

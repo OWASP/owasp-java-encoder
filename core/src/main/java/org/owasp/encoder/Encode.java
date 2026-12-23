@@ -529,9 +529,9 @@ public final class Encode {
      *
      * <li>After a hexadecimal escape, the encoder adds a separator space if
      * the next input character is a hexadecimal digit or CSS whitespace.
-     * This keeps a digit from extending the escape and preserves whitespace
-     * that the CSS parser would otherwise consume. For example, {@code '1}
-     * becomes {@code \27 1}, while {@code 'x} becomes {@code \27x}.</li>
+     * This keeps a digit from extending the escape and prevents the parser
+     * from consuming a literal space that belongs to the string. For example,
+     * {@code '1} becomes {@code \27 1}, while {@code 'x} becomes {@code \27x}.</li>
      *
      * <li>Surrogate pairs are passed through only if valid.  Invalid
      * surrogate pairs are replaced by an underscore (_).</li>
@@ -605,9 +605,9 @@ public final class Encode {
      *
      * <li>After a hexadecimal escape, the encoder adds a separator space if
      * the next input character is a hexadecimal digit or CSS whitespace.
-     * This keeps a digit from extending the escape and preserves whitespace
-     * that the CSS parser would otherwise consume. For example, {@code '1}
-     * becomes {@code \27 1}, while {@code 'x} becomes {@code \27x}.</li>
+     * The separator keeps a digit from extending the escape. For example,
+     * {@code '1} becomes {@code \27 1}, while {@code 'x} becomes {@code \27x}.
+     * In URL mode, the encoder also escapes the whitespace itself.</li>
      *
      * <li>Surrogate pairs are passed through only if valid.  Invalid
      * surrogate pairs are replaced by an underscore (_).</li>
