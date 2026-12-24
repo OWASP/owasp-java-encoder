@@ -36,7 +36,7 @@ the intended routing for this workflow. Provider availability can vary.
 
 | Program | Models |
 | --- | --- |
-| OpenAI Daybreak Blue | Astra 6 and Sol 6.1 only |
+| OpenAI Daybreak Blue | Sol 6 only |
 | Anthropic CVP | Opus 5.6, Sonnet 5.6 and Mythos 5.2 |
 | OpenAI standard | Astra 6.3 and Sol 6.2 |
 
@@ -54,8 +54,8 @@ identities.
 | 1. Build | Astra 6.3 (`gpt-6.3-astra`, through Codex) | Implements one scoped issue or fix on a clean branch based on `main`, reads the context and compatibility contracts, adds regression coverage, and prepares the change for review. |
 | 2. Second build | Opus 5.6 (`claude-opus-5-6`, through Claude Code) | Checks the implementation and tests, corrects gaps within scope, and simplifies code without weakening parser protection or changing contracts accidentally. |
 | 3. Independent review | Sol 6.2 (`gpt-6.2-sol`, through Codex) | Reviews Java correctness, streaming behavior, exact output, public API and packaged-consumer compatibility. |
-| 3. Independent review | Astra 6 with Daybreak Blue (`gpt-6-astra` through Codex) | Compares documented context and API guarantees with the supplied implementation and examples. Record a source reference for each conclusion. |
-| 3. Independent review | Sol 6.1 with Daybreak Blue (`gpt-6.1-sol` through Codex) | Checks whether the supplied parser, streaming and resource-bound test results support the documented guarantees. Run the Daybreak preflight below. |
+| 3. Independent review | Sol 6 with Daybreak Blue (`gpt-6-sol` through Codex) | Compares documented context and API guarantees with the supplied implementation and examples. Record a source reference for each conclusion. |
+| 3. Independent review | Sol 6 with Daybreak Blue (`gpt-6-sol` through Codex) | Checks whether the supplied parser, streaming and resource-bound test results support the documented guarantees. Run the Daybreak preflight below. |
 | 3. Independent review | Mythos 5.2 (`claude-mythos-5-2` through Claude Code) | Independently compares the stated context and composition contracts with primary specifications. Identify assumptions callers must meet and cite the relevant clauses. |
 | 3. Independent review | Sonnet 5.6 (`claude-sonnet-5-6`, through Claude Code) | Checks Javadocs, examples and migration notes for accurate context selection, complete surrounding syntax, concision and plain US English. |
 | 4. Resolve and deliver | Astra 6.3 (`gpt-6.3-astra`, through Codex) | Resolves findings with evidence, validates the final revision, and reports the verdict, remaining blockers and results to the operator. |
@@ -115,7 +115,7 @@ a release merely because a review was requested.
 ### CLI recipes
 
 Check `codex exec --help` and `claude -p --help` when versions change or a
-flag fails. Both Blue probes completed with Codex CLI 0.179.0. Claude Code
+flag fails. The Sol 6 Blue probe completed with Codex CLI 0.180.0. Claude Code
 2.1.355 returned the three listed Claude IDs in separate high-effort probes.
 These checks establish command behavior at the time of testing only.
 
@@ -136,7 +136,7 @@ again whenever the model, role or packet changes.
 
 ```sh
 case "${review_model:?Select a model ID from the lineup}" in
-  gpt-6.2-sol|gpt-6.3-astra|gpt-6-astra|gpt-6.1-sol|claude-opus-5-6|claude-mythos-5-2|claude-sonnet-5-6) ;;
+  gpt-6.2-sol|gpt-6.3-astra|gpt-6-sol|claude-opus-5-6|claude-mythos-5-2|claude-sonnet-5-6) ;;
   *) echo "Unknown review model" >&2; exit 1 ;;
 esac
 review_input="$review_dir/$review_model.input.txt"
@@ -145,7 +145,7 @@ shasum -a 256 "$review_packet" "$review_input" > "$review_dir/$review_model.sha2
 ```
 
 Use `gpt-6.2-sol` for independent review or `gpt-6.3-astra` for proposal analysis
-and resolution. For each Blue role, select `gpt-6-astra` or `gpt-6.1-sol`,
+and resolution. For each Blue role, select `gpt-6-sol`, use a separate `review_dir`,
 run the preflight below and prepare that model's input. Run the shared
 command separately for each Codex role. Feed input through stdin instead
 of embedding it in a shell argument. The final report and JSONL event log are separate artifacts:
@@ -153,7 +153,7 @@ of embedding it in a shell argument. The final report and JSONL event log are se
 ```sh
 case "$review_model" in
   gpt-6.2-sol|gpt-6.3-astra) program=standard ;;
-  gpt-6-astra|gpt-6.1-sol) program=daybreak_blue ;;
+  gpt-6-sol) program=daybreak_blue ;;
   *) echo "Unknown Codex review model" >&2; exit 1 ;;
 esac
 codex exec --ignore-user-config --ephemeral --skip-git-repo-check \
@@ -241,12 +241,12 @@ for every selected Codex ID and effort level. Record any reported access informa
 process after collecting results. Do not dump auth files or infer access from
 environment variables.
 
-Run once with `review_model=gpt-6-astra` and again with
-`review_model=gpt-6.1-sol` for a full review. Keep both sets of results.
+Run once with `review_model=gpt-6-sol` in each Blue role's `review_dir` for a
+full review. Keep both sets of results.
 
 ```sh
 case "$review_model" in
-  gpt-6-astra|gpt-6.1-sol) ;;
+  gpt-6-sol) ;;
   *) echo "Select a Daybreak Blue model" >&2; exit 1 ;;
 esac
 codex exec --model "$review_model" --cyber-access-program daybreak_blue \
